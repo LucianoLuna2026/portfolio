@@ -1,0 +1,7 @@
+services:
+  portfolio:
+    build:
+      context: .
+    restart: unless-stopped
+    expose:
+      - "80"
