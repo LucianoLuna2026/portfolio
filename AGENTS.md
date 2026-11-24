@@ -1,0 +1,55 @@
+# figma-make-app
+
+React + Vite + Tailwind CSS project running inside Figma Make.
+
+## Development Server
+
+A Vite development server is **already running** on `$PORT` (default 8443). You don't need to start it manually.
+
+- Preview URL: The user can access the running app through the preview panel
+- Hot reload: Changes to source files are reflected immediately
+
+## Project Structure
+
+This is the canonical project structure. Start with task-relevant files below. Only follow imports or inspect other files when required, when a documented path is missing, or when the repository contradicts this guide.
+
+- `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts `src/App.tsx` into the `#root` element
+- `src/App.tsx` - Primary application component and the usual starting point for UI work
+- `src/index.css` - Global CSS entrypoint and Tailwind CSS v4 import
+- `index.html` - Vite HTML shell containing the `#root` element and loading `src/main.tsx`
+- `package.json` - Project dependencies and the Vite build, development, preview, and formatting scripts
+- `vite.config.ts` - Vite configuration with React, Tailwind CSS v4, and Figma Make plugins plus the `@` alias for `src`
+- `.mise.toml` - Toolchain versions for Node.js and pnpm
+
+## Dependencies
+
+- Runtime: React 19 and React DOM 19
+- Styling: Tailwind CSS v4 with the `@tailwindcss/vite` plugin
+- Build tooling: Vite 8, TypeScript 5.7, and `@vitejs/plugin-react`
+- Formatting: oxfmt
+
+## Styling
+
+This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin configured in `vite.config.ts`. `src/index.css` imports Tailwind with `@import 'tailwindcss';`. Use Tailwind utility classes directly in JSX and put global CSS or Tailwind v4 theme customization in `src/index.css`. This scaffold does not need a Tailwind config file or PostCSS config.
+
+`src/main.tsx` imports `src/index.css`, so global font wiring belongs in `src/index.css`. Keep CSS `@import` statements first, then add any `@font-face` rules and font-family defaults there.
+
+Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascade layer overrides every layer regardless of specificity. Put global element styles, such as resets and defaults for `body`, headings, `button`, or `input`, inside `@layer base { ... }` so utility classes on those elements still apply. Tailwind's Preflight already applies `box-sizing: border-box`, removes default margins, and sets `font: inherit` on form controls, so do not repeat those rules.
+
+## Guía de estilo del portfolio (Luciano Luna) — respetar en todo cambio
+
+- Estética obligatoria: negro y morado con letras blancas, degradados con grano (referencia `estetica.jpg`). Sin líneas finas de fondo que crucen la página; solo degradados morado/negro.
+- Tipografías: títulos con "Walkway Black" (`font-title`), subtítulos y texto con "Creato Display Light" (`font-body`). Mantener contraste entre trazos gruesos y finos y buen contraste de color.
+- Animaciones sutiles: entrada de textos e imágenes, cortina de carga al abrir/refrescar el inicio (`Intro`), reveal al hacer scroll. Respetar `prefers-reduced-motion`.
+- Bloques unidos con transiciones suaves (degradados/fundidos), nunca cortes duros entre secciones.
+- Inicio: logotipo (versión blanca), foto "yo" en B/N con tinte morado y grano, tamaño ESTÁTICO en PC (no depende de la altura de la ventana ni del zoom; el hero en PC mide lo que su contenido, sin min-h de pantalla) con el borde superior alineado al tope del logotipo (top-32, ~340x570px), y OCULTA en celular (en móvil solo burbujas Branding/Edición/Eventos/Redes). Enlaces a Diseño Gráfico y Edición de Video sutiles, no botones llamativos. Sin la palabra "VISUAL". Cifra "07 años de trayectoria" en el hero.
+- Carrusel de palabras del inicio (Diseño Gráfico ◆ Edición de Video ◆ Branding…) se mantiene tal cual está.
+- "Quien soy": 21 años, 7 años en el rubro, estudiante avanzado (UNLaR); tres bloques de texto del mismo tamaño; último: "Transformo marcas a través del branding y el contenido visual…". Sin bloque de cifras.
+- Proyectos de clientes: viven dentro de una subcategoría (`projects` en `src/data/sections.ts`, ruta `/categoria/sub/proyecto`); cada uno muestra nombre del cliente y rubro. En Logotipo: Retro Pitch (logos + manual en celular 3D) , Metropolitano y Flama (logo(s) + video de presentación al lado + manual en celular 3D). Cada proyecto define logos, video opcional y manual en `sections.ts`.
+- Contenido para Redes (Diseño Gráfico): los proyectos son casilleros 4:5 con collage difuminado que se enfoca al hover (fecha centrada arriba de la marca, marca grande en negrita al centro, rubro pequeño abajo) y su página interna es un collage de piezas VERTICALES sin recortar ni modificar (tamaños grandes y chicos, proporción original 4:5). Al hacer clic en una pieza se abre un visor sutil (entra con escala suave, fondo con desenfoque mínimo de 3px, flechas y Esc). Proyectos: Club Estudiantes de La Rioja (2025, Club deportivo) , Aleze Modas (2024 - actual, tienda de ropa, bazar y librería) y Greya (2025 - actual, emprendimiento de yogur natural). El último casillero es "Tu marca" (centrado cuando queda solo en su fila) (Próximamente, emojis difuminados de fondo: pedido explícito del cliente), sin más placeholders. Para piezas de proporciones mixtas usar `collageRows` (bloque rectangular completo, del mismo ancho que el de Club Estudiantes, calculado en px: filas, columnas apiladas con arrays, cada pieza con su `ratio`, sin recortes ni huecos; flyers 9:16 grandes arriba).
+- Eventos Públicos y Contenido para Redes de Edición de Video: SOLO 3 videos verticales 9:16 uno al lado del otro (en celular se desliza de lado), sin recortar y sin texto "Próximamente".
+- Eventos Públicos (Diseño Gráfico): sin proyectos ni bloques; collage libre de flyers 9:16 completos (sin recortar, `collage` en `sections.ts`, componente `EventsCollage`) en PC: celular 3D al CENTRO de la página y los 6 flyers alrededor, sin que el celular ni nada tape ningún flyer (bordes con redondeo sutil, brillo morado de fondo). El celular muestra UN flyer como historia de Instagram con animación de like. Clic abre el visor.
+- Habilidades (`src/components/Skills.tsx`, entre "Quien soy" y "Explora mi trabajo"): técnicas con logo blanco y barra sin número (Photoshop 100, CapCut 100, IA Gemini/ChatGPT/Claude 90, Illustrator 75) y blandas (Creatividad, Trabajo en equipo, Aprendizaje continuo y adaptabilidad, Resolución de problemas).
+- Contacto (`src/components/Contact.tsx`, id "contacto"): presente en TODAS las páginas antes del pie; grande en el inicio y compacto en las demás. Menú superior: "Contacto" reemplaza a "Sobre mí" (hace scroll a esa sección). WhatsApp 3827 43-0544 -> https://wa.link/fnl7og ; Instagram @lucianolun4 -> https://www.instagram.com/lucianolun4/ . Texto: "Hablemos de tu proyecto y contame lo que soñas para tu marca que yo lo hago realidad".
+- Estructura: Diseño Gráfico (Eventos Públicos, Contenido para Redes, Logotipo; sin Branding: eliminado a pedido del cliente) y Edición de Video (Eventos Públicos, Contenido para Redes); páginas listas para recibir contenido (`src/data/sections.ts`). Router por hash en `src/lib/router.tsx`.
+- Verificar siempre diseño en PC y móvil. Cuando se pida un cambio "solo en PC", NO modificar la interfaz móvil (rama `md:hidden`).
