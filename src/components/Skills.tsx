@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Reveal, useInView } from './Reveal'
 import { SpotlightCard } from './SpotlightCard'
+import { OpenAiLogo } from '@phosphor-icons/react'
 
-// Logos simplificados en blanco (trazo/relleno currentColor).
+// Logos simplificados en blanco (trazo/relleno currentColor). ChatGPT usa el logo de Phosphor;
+// Photoshop, Illustrator, CapCut, Gemini y Claude no existen en Phosphor y siguen como SVG propios.
 const icon = 'h-full w-full'
 
 const Adobe = ({ letters }: { letters: string }) => (
@@ -36,17 +38,6 @@ const Gemini = () => (
   </svg>
 )
 
-const ChatGPT = () => (
-  <svg viewBox="0 0 48 48" className={icon} aria-hidden fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
-    {[0, 60, 120].map((r) => (
-      <rect key={r} x="17" y="3.5" width="14" height="25" rx="7" transform={`rotate(${r} 24 24)`} />
-    ))}
-    {[0, 60, 120].map((r) => (
-      <rect key={`b${r}`} x="17" y="19.5" width="14" height="25" rx="7" transform={`rotate(${r} 24 24)`} />
-    ))}
-  </svg>
-)
-
 const Claude = () => (
   <svg viewBox="0 0 48 48" className={icon} aria-hidden stroke="currentColor" strokeLinecap="round" strokeWidth="3.4">
     {Array.from({ length: 12 }).map((_, i) => {
@@ -68,7 +59,7 @@ const tech: Tech[] = [
     level: 90,
     icons: [
       { label: 'Gemini', node: <Gemini /> },
-      { label: 'ChatGPT', node: <ChatGPT /> },
+      { label: 'ChatGPT', node: <OpenAiLogo className={icon} aria-hidden /> },
       { label: 'Claude', node: <Claude /> },
     ],
   },

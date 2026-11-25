@@ -1,3 +1,4 @@
+import { IconContext } from '@phosphor-icons/react'
 import { Router, useRouter } from './lib/router'
 import { Navbar } from './components/Navbar'
 import { Intro } from './components/Intro'
@@ -33,11 +34,14 @@ function Routes() {
 
 export default function App() {
   return (
-    <Router>
-      <Intro />
-      <Navbar />
-      <Routes />
-      <Footer />
-    </Router>
+    // Tamaño por defecto de los íconos Phosphor (antes 18px en los SVG propios)
+    <IconContext.Provider value={{ size: 18 }}>
+      <Router>
+        <Intro />
+        <Navbar />
+        <Routes />
+        <Footer />
+      </Router>
+    </IconContext.Provider>
   )
 }

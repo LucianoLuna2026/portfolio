@@ -1,6 +1,6 @@
 import { Reveal } from '../components/Reveal'
 import { SpotlightCard } from '../components/SpotlightCard'
-import { ArrowUpRight } from '../components/Icons'
+import { ArrowUpRight } from '@phosphor-icons/react'
 import { Link } from '../lib/router'
 import { PageHeader } from './Category'
 import { EventsCollage } from './EventsCollage'

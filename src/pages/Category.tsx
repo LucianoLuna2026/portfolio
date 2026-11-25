@@ -1,7 +1,7 @@
 import { Backdrop } from '../components/Backdrop'
 import { Reveal } from '../components/Reveal'
 import { SpotlightCard } from '../components/SpotlightCard'
-import { ArrowLeft, ArrowUpRight } from '../components/Icons'
+import { ArrowLeft, ArrowUpRight } from '@phosphor-icons/react'
 import { Link } from '../lib/router'
 import type { Category } from '../data/sections'
 
@@ -24,7 +24,7 @@ export function PageHeader({
           to={back.to}
           className="anim-rise inline-flex items-center gap-3 text-sm tracking-[0.25em] text-white/85 uppercase transition-colors hover:text-mist"
         >
-          <ArrowLeft width={16} />
+          <ArrowLeft size={16} />
           {back.label}
         </Link>
         <p

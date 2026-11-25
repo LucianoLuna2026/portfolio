@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Reveal } from '../components/Reveal'
-import { Close } from '../components/Icons'
+import { Heart as PhHeart, PaperPlaneTilt, X } from '@phosphor-icons/react'
 import { Lightbox, PhoneManual, Piece } from './ProjectPage'
 
 type P = { src: string; alt: string }
@@ -17,16 +17,10 @@ const layout = [
   { x: 83, y: 58, w: 17, r: -2.5, z: 1 },
 ]
 
+// Corazón de Phosphor (silueta "fill"): relleno y trazo se controlan desde `style`, así las
+// animaciones heart-icon / heart-burst pueden pasar de contorno blanco a relleno rosa.
 const Heart = ({ className = '', style }: { className?: string; style?: CSSProperties }) => (
-  <svg viewBox="0 0 24 24" strokeWidth={1.8} strokeLinejoin="round" className={className} style={style}>
-    <path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 3 1.3-1.9 3-3 5-3 3.4 0 5.4 3.3 4.2 6.7-1.7 4.7-9.2 9.3-9.2 9.3Z" />
-  </svg>
-)
-
-const Send = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-[1.1em] w-[1.1em]">
-    <path d="m21 3-9.5 18-2.2-7.8L2 11l19-8ZM21 3 9.3 13.2" />
-  </svg>
+  <PhHeart weight="fill" strokeWidth={16} strokeLinejoin="round" className={className} style={style} />
 )
 
 // Interfaz de historia de Instagram con animación de "me gusta".
@@ -47,7 +41,7 @@ function StoryScreen({ piece }: { piece: P }) {
           </span>
           <span className="text-[3.6cqw] font-bold leading-none">Luciano Luna</span>
           <span className="text-[3cqw] text-white/70">Ahora</span>
-          <Close width={14} height={14} className="ml-auto shrink-0 text-white" />
+          <X size={14} className="ml-auto shrink-0 text-white" />
         </div>
       </div>
 
@@ -89,7 +83,7 @@ function StoryScreen({ piece }: { piece: P }) {
           <Heart className="h-[7cqw] w-[7cqw]" style={{ fill: 'transparent', stroke: '#fff', animation: 'heart-icon 6s ease-out infinite' }} />
         </span>
         <span className="grid h-[10cqw] w-[8cqw] place-items-center text-[6.5cqw]">
-          <Send />
+          <PaperPlaneTilt color="#fff" size="1.1em" />
         </span>
       </div>
     </div>

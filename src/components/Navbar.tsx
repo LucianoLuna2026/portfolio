@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useRouter } from '../lib/router'
 import { categories } from '../data/sections'
-import { ChevronDown, Close, Menu } from './Icons'
+import { CaretDown, List, X } from '@phosphor-icons/react'
 
 export function Navbar() {
   const { path } = useRouter()
@@ -61,9 +61,8 @@ export function Navbar() {
             >
               <Link to={`/${c.slug}`} className={`${linkCls} inline-flex items-center gap-1.5`}>
                 {c.title}
-                <ChevronDown
-                  width={14}
-                  height={14}
+                <CaretDown
+                  size={14}
                   className="transition-transform duration-500 group-hover/menu:rotate-180"
                 />
               </Link>
@@ -101,7 +100,7 @@ export function Navbar() {
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? <Close /> : <Menu />}
+          {open ? <X /> : <List />}
         </button>
       </nav>
 

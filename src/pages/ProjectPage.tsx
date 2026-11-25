@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { Reveal } from '../components/Reveal'
-import { ArrowLeft, ArrowRight, Close } from '../components/Icons'
+import { ArrowLeft, ArrowRight, X } from '@phosphor-icons/react'
 import { PageHeader } from './Category'
 import type { Category, Project, SubCategory } from '../data/sections'
 
@@ -261,7 +261,7 @@ export function Lightbox({ pieces, index, onClose, onChange }: { pieces: PieceDa
         className="max-h-[88vh] w-auto max-w-[min(92vw,640px)] rounded-2xl object-contain shadow-[0_40px_90px_-20px_rgba(91,67,214,.55)] [animation:lightbox-img_.6s_cubic-bezier(.22,1,.36,1)_both]"
       />
       <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-ink/50 text-white transition-colors hover:bg-white hover:text-ink md:right-8 md:top-8">
-        <Close />
+        <X />
       </button>
       <button type="button" aria-label="Anterior" onClick={(e) => { e.stopPropagation(); go(-1) }} className={`${nav} left-3 md:left-8`}>
         <ArrowLeft />
