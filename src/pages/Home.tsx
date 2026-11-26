@@ -317,14 +317,14 @@ function Explore() {
         </Reveal>
         <Reveal delay={100}>
           <p className="mt-5 max-w-xl text-xl text-white/85">
-            Dos disciplinas, un mismo criterio visual. Elige por dónde empezar.
+            Tres disciplinas, un mismo criterio visual. Elige por dónde empezar.
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
+        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {categories.map((c, i) => (
-            <Reveal key={c.slug} delay={i * 120}>
-              <SpotlightCard>
+            <Reveal key={c.slug} delay={i * 120} className={`h-full ${i === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}>
+              <SpotlightCard className="h-full">
                 <div className="p-8 md:p-10">
                   <div className="flex items-start justify-between">
                     <span className="font-title text-lg text-white/70">0{i + 1}</span>
@@ -339,10 +339,14 @@ function Explore() {
                   <h3 className="mt-16 text-4xl uppercase md:text-5xl">{c.title}</h3>
                   <p className="mt-4 max-w-sm text-lg text-white/85">{c.blurb}</p>
                   <ul className="mt-8 divide-y divide-white/15 border-y border-white/15">
-                    {c.subs.map((s) => (
+                    {/* Fotografía (menuDirect): una sola opción "Eventos" que lleva a la página con todos los eventos */}
+                    {(c.menuDirect
+                      ? [{ slug: 'eventos', title: 'Eventos', to: `/${c.slug}` }]
+                      : c.subs.map((s) => ({ slug: s.slug, title: s.title, to: `/${c.slug}/${s.slug}` }))
+                    ).map((s) => (
                       <li key={s.slug}>
                         <Link
-                          to={`/${c.slug}/${s.slug}`}
+                          to={s.to}
                           className="group/row flex items-center justify-between py-4 text-lg tracking-wide text-white/90 transition-all duration-300 hover:pl-3 hover:text-white"
                         >
                           {s.title}

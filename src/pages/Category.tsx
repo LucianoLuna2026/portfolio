@@ -1,6 +1,7 @@
 import { Backdrop } from '../components/Backdrop'
 import { Reveal } from '../components/Reveal'
 import { SpotlightCard } from '../components/SpotlightCard'
+import { CollageTile } from '../components/CollageTile'
 import { ArrowLeft, ArrowUpRight } from '@phosphor-icons/react'
 import { Link } from '../lib/router'
 import type { Category } from '../data/sections'
@@ -62,6 +63,49 @@ export default function CategoryPage({ category }: { category: Category }) {
       />
       <section className="relative bg-ink pb-32 pt-16">
         <div className="mx-auto max-w-7xl px-6 md:px-10">
+          {category.subs.length === 0 && (
+            <Reveal>
+              <p className="py-10 text-center text-lg tracking-[0.12em] text-white/80 uppercase">
+                Próximamente: {category.title.toLowerCase()} de eventos
+              </p>
+            </Reveal>
+          )}
+          {category.subs.some((s) => s.photos) ? (
+            // Fotografía: cada evento es un casillero 4:5 como en Contenido para Redes (centrados)
+            <div className="flex flex-wrap justify-center gap-4 md:gap-6">
+              {category.subs.map((s, i) => {
+                const ph = s.photos ?? []
+                const pick = (n: number) => ph[Math.min(n, ph.length - 1)]?.src
+                return (
+                  <Reveal key={s.slug} delay={i * 90} className="w-[calc(50%-0.5rem)] md:w-[calc((100%-3rem)/3)]">
+                    <CollageTile
+                      to={`/${category.slug}/${s.slug}`}
+                      // muchas fotos superpuestas cubriendo todo el casillero, como una pila de tomas del evento
+                      layers={[
+                        { src: pick(2), cls: 'left-[-14%] top-[-6%] w-[56%] -rotate-6' },
+                        { src: pick(3), cls: 'right-[-16%] top-[-4%] w-[58%] rotate-6' },
+                        { src: pick(5), cls: 'left-[26%] top-[-9%] w-[46%] -rotate-2' },
+                        { src: pick(6), cls: 'left-[-8%] top-[16%] w-[50%] rotate-3' },
+                        { src: pick(7), cls: 'right-[-10%] top-[18%] w-[52%] -rotate-3' },
+                        { src: pick(ph.length - 2), cls: 'left-[36%] top-[10%] w-[28%] -rotate-4' },
+                        { src: pick(8), cls: 'left-[-16%] top-[40%] w-[48%] -rotate-5' },
+                        { src: pick(9), cls: 'right-[-14%] top-[38%] w-[50%] rotate-4' },
+                        { src: pick(0), cls: 'left-[24%] top-[34%] w-[50%] rotate-2' },
+                        { src: pick(10), cls: 'left-[-6%] top-[62%] w-[54%] -rotate-3' },
+                        { src: pick(11), cls: 'right-[-14%] top-[60%] w-[56%] rotate-5' },
+                        { src: pick(ph.length - 1), cls: 'left-[-8%] bottom-[-12%] w-[30%] rotate-6' },
+                        { src: pick(1), cls: 'left-[22%] bottom-[-8%] w-[52%] -rotate-2' },
+                        { src: pick(4), cls: 'right-[-12%] bottom-[-10%] w-[44%] rotate-3' },
+                      ]}
+                      top={s.date}
+                      title={s.title}
+                      bottom={s.kind}
+                    />
+                  </Reveal>
+                )
+              })}
+            </div>
+          ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {category.subs.map((s, i) => (
               <Reveal key={s.slug} delay={i * 100}>
@@ -75,6 +119,11 @@ export default function CategoryPage({ category }: { category: Category }) {
                         </span>
                       </div>
                       <div>
+                        {(s.date || s.place) && (
+                          <p className="mb-3 text-sm tracking-[0.25em] text-white/75 uppercase">
+                            {[s.date, s.place].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
                         <h2 className="text-3xl uppercase">{s.title}</h2>
                         <p className="mt-3 text-lg text-white/85">{s.blurb}</p>
                       </div>
@@ -84,6 +133,7 @@ export default function CategoryPage({ category }: { category: Category }) {
               </Reveal>
             ))}
           </div>
+          )}
         </div>
       </section>
     </>

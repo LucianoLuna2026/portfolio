@@ -4,63 +4,26 @@ import { ArrowUpRight } from '@phosphor-icons/react'
 import { Link } from '../lib/router'
 import { PageHeader } from './Category'
 import { EventsCollage } from './EventsCollage'
+import { PhotoCarousel } from './PhotoCarousel'
+import { CollageTile } from '../components/CollageTile'
 import type { Category, Project, SubCategory } from '../data/sections'
 
 // Casillero 4:5 de un proyecto de contenido para redes: collage difuminado que se enfoca al pasar el mouse.
 function TileProject({ category, sub, project }: { category: Category; sub: SubCategory; project: Project }) {
   const p = project.pieces ?? []
-  const layers = [
-    { img: p[0], cls: 'left-[-8%] top-[2%] w-[62%] -rotate-6' },
-    { img: p[1], cls: 'right-[-10%] top-[10%] w-[56%] rotate-6' },
-    { img: p[2], cls: 'left-[4%] bottom-[-8%] w-[52%] rotate-3' },
-    { img: p[3], cls: 'right-[2%] bottom-[-4%] w-[48%] -rotate-3' },
-  ]
   return (
-    <Link to={`/${category.slug}/${sub.slug}/${project.slug}`} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/15 bg-night transition-colors duration-500 [container-type:inline-size] group-hover:border-lilac/60">
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-60 blur-[7px] saturate-75 transition-all duration-700 ease-out group-hover:scale-[1.06] group-hover:opacity-100 group-hover:blur-[0px] group-hover:saturate-100"
-          style={{
-            maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, #000 45%, transparent 100%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, #000 45%, transparent 100%)',
-          }}
-        >
-          {layers.map((l, i) =>
-            l.img ? (
-              <img
-                key={i}
-                src={l.img.src}
-                alt=""
-                className={`absolute rounded-lg object-cover shadow-[0_12px_30px_rgba(5,3,12,.55)] ${l.cls}`}
-              />
-            ) : null,
-          )}
-        </div>
-        {/* velo violeta/negro para integrar el collage con el fondo */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(60% 38% at 50% 50%, rgba(5,3,12,.7), transparent 80%), linear-gradient(180deg, rgba(42,27,120,.35), rgba(5,3,12,.55))',
-          }}
-        />
-        <div className="absolute inset-0 grid place-items-center px-[6cqw] text-center">
-          <div>
-            <p className="text-[clamp(.7rem,4cqw,1rem)] tracking-[0.3em] text-white uppercase [text-shadow:0_2px_14px_rgba(5,3,12,.9)]">
-              {project.year}
-            </p>
-            <h2 className="font-title mt-[3cqw] text-[8.4cqw] leading-[1.02] uppercase [-webkit-text-stroke:0.03em_#fff] [text-shadow:0_2px_22px_rgba(5,3,12,.9)] [overflow-wrap:anywhere]">
-              {project.client}
-            </h2>
-            <p className="mt-[4cqw] text-[clamp(.65rem,3.4cqw,.85rem)] tracking-[0.22em] text-white/90 uppercase">
-              {project.industry}
-            </p>
-          </div>
-        </div>
-      </div>
-    </Link>
+    <CollageTile
+      to={`/${category.slug}/${sub.slug}/${project.slug}`}
+      layers={[
+        { src: p[0]?.src, cls: 'left-[-8%] top-[2%] w-[62%] -rotate-6' },
+        { src: p[1]?.src, cls: 'right-[-10%] top-[10%] w-[56%] rotate-6' },
+        { src: p[2]?.src, cls: 'left-[4%] bottom-[-8%] w-[52%] rotate-3' },
+        { src: p[3]?.src, cls: 'right-[2%] bottom-[-4%] w-[48%] -rotate-3' },
+      ]}
+      top={project.year}
+      title={project.client}
+      bottom={project.industry}
+    />
   )
 }
 
@@ -125,7 +88,7 @@ export default function SubCategoryPage({ category, sub }: { category: Category;
   return (
     <>
       <PageHeader
-        eyebrow={category.title}
+        eyebrow={[category.title, sub.kind, sub.date, sub.place].filter(Boolean).join(' · ')}
         title={sub.title}
         blurb={sub.blurb}
         back={{ to: `/${category.slug}`, label: category.title }}
@@ -150,6 +113,8 @@ export default function SubCategoryPage({ category, sub }: { category: Category;
                 </Reveal>
               ))}
             </div>
+          ) : sub.photos ? (
+            <PhotoCarousel photos={sub.photos} />
           ) : sub.collage ? (
             <EventsCollage {...sub.collage} />
           ) : sub.layout === 'tiles' && sub.projects ? (
@@ -231,7 +196,7 @@ export default function SubCategoryPage({ category, sub }: { category: Category;
             ))}
           </div>
           )}
-          {!sub.collage && !sub.videos && (
+          {!sub.collage && !sub.videos && !sub.photos && (
           <Reveal>
             <p className="mt-12 text-center text-lg tracking-[0.12em] text-white/80 uppercase">
               {sub.projects?.length ? 'Próximamente más proyectos' : `Próximamente: trabajos de ${sub.title}`}

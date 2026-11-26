@@ -83,13 +83,96 @@ export type SubCategory = {
   collage?: { pieces: { src: string; alt: string }[]; phone: number[] }
   // Videos verticales (9:16) mostrados uno al lado del otro, sin recortar
   videos?: { src: string; poster: string; label: string }[]
+  // Fotografía: fotos de un evento (carrusel, sin recortar). `date`, `kind` (tipo de evento) y `place` se muestran en la tarjeta.
+  photos?: { src: string; alt: string; ratio: number }[]
+  date?: string
+  kind?: string
+  place?: string
 }
+
+// Fotos de The After Party (foto01…foto20), en el orden en que se enviaron
+const afterPartyFiles = import.meta.glob<string>('../assets/img/fotografia/the-after-party/*.webp', {
+  eager: true,
+  import: 'default',
+})
+// Todas son horizontales 3:2 salvo las dos últimas, verticales 2:3
+const afterPartyPhotos = Object.keys(afterPartyFiles)
+  .sort()
+  .map((k, i, all) => ({
+    src: afterPartyFiles[k],
+    alt: `The After Party, foto ${i + 1}`,
+    ratio: i >= all.length - 2 ? 2 / 3 : 3 / 2,
+  }))
+
+// Fotos de Club Estudiantes (foto01…foto12), en el orden del portfolio, con su tamaño real [ancho, alto]
+const clubFiles = import.meta.glob<string>('../assets/img/fotografia/club-estudiantes/*.webp', {
+  eager: true,
+  import: 'default',
+})
+const clubSizes = [
+  [1920, 1280], [1333, 2000], [1333, 2000], [1920, 1280], [1920, 1280], [1920, 1280],
+  [1334, 2000], [1312, 2000], [1333, 2000], [1333, 2000], [1333, 2000], [1920, 1280],
+]
+const clubPhotos = Object.keys(clubFiles)
+  .sort()
+  .map((k, i) => ({
+    src: clubFiles[k],
+    alt: `Club Estudiantes, fotografía deportiva ${i + 1}`,
+    ratio: clubSizes[i][0] / clubSizes[i][1],
+  }))
+
+// Fotos de 50 años (foto01…foto16), en el orden del portfolio; todas horizontales 3:2
+const cincuentaFiles = import.meta.glob<string>('../assets/img/fotografia/50-anos/*.webp', {
+  eager: true,
+  import: 'default',
+})
+const cincuentaPhotos = Object.keys(cincuentaFiles)
+  .sort()
+  .map((k, i) => ({ src: cincuentaFiles[k], alt: `50 años, fotografía de evento ${i + 1}`, ratio: 3 / 2 }))
+
+// Fotos de 18 años (foto01…foto11), en el orden del portfolio; todas horizontales 3:2
+const dieciochoFiles = import.meta.glob<string>('../assets/img/fotografia/18-anos/*.webp', {
+  eager: true,
+  import: 'default',
+})
+const dieciochoPhotos = Object.keys(dieciochoFiles)
+  .sort()
+  .map((k, i) => ({ src: dieciochoFiles[k], alt: `18 años, fotografía de evento ${i + 1}`, ratio: 3 / 2 }))
+
+// Fotos de Aleze Modas (foto01…foto10), en el orden del portfolio; verticales 2:3 salvo la última, horizontal 3:2
+const alezeFotoFiles = import.meta.glob<string>('../assets/img/fotografia/aleze-modas/*.webp', {
+  eager: true,
+  import: 'default',
+})
+const alezeFotoPhotos = Object.keys(alezeFotoFiles)
+  .sort()
+  .map((k, i, all) => ({
+    src: alezeFotoFiles[k],
+    alt: `Aleze Modas, fotografía de moda ${i + 1}`,
+    ratio: i === all.length - 1 ? 3 / 2 : 2 / 3,
+  }))
+
+// Fotos de Aleze Modas Navidad (foto01…foto12), en el orden del portfolio. V = vertical 2:3, H = horizontal 3:2
+const navidadFiles = import.meta.glob<string>('../assets/img/fotografia/aleze-modas-navidad/*.webp', {
+  eager: true,
+  import: 'default',
+})
+const navidadShapes = 'VVVVVHVVVVVH'
+const navidadPhotos = Object.keys(navidadFiles)
+  .sort()
+  .map((k, i) => ({
+    src: navidadFiles[k],
+    alt: `Aleze Modas Navidad, contenido para redes ${i + 1}`,
+    ratio: navidadShapes[i] === 'H' ? 3 / 2 : 2 / 3,
+  }))
 export type Category = {
   slug: string
   title: string
   short: string
   blurb: string
   subs: SubCategory[]
+  // true: en el menú superior la categoría es un enlace directo, sin desplegar sus sub categorías
+  menuDirect?: boolean
 }
 
 // Estructura del portfolio. Cada sub categoría tiene su propia página lista para recibir contenido.
@@ -251,6 +334,65 @@ export const categories: Category[] = [
           { src: matesVideo, poster: matesPoster, label: 'Mates' },
           { src: publijgrVideo, poster: publijgrPoster, label: 'Publicidad JGR' },
         ],
+      },
+    ],
+  },
+  {
+    slug: 'fotografia',
+    title: 'Fotografía',
+    short: 'Foto',
+    menuDirect: true,
+    blurb: 'Cobertura fotográfica de eventos: momentos, personas y ambiente.',
+    // Cada evento es una sub categoría: casillero 4:5 (fecha, nombre, tipo) y página con carrusel de fotos.
+    // Fotos en src/assets/img/fotografia/<evento>/ (.webp); `ratio` = ancho / alto de cada foto.
+    subs: [
+      {
+        slug: 'the-after-party',
+        title: 'The After Party',
+        blurb: 'Cobertura fotográfica del evento: la gente, la música y el ambiente de la tarde.',
+        date: '2026',
+        kind: 'Evento Público',
+        photos: afterPartyPhotos,
+      },
+      {
+        slug: 'club-estudiantes',
+        title: 'Club Estudiantes',
+        blurb: 'Fotografía deportiva del club: los partidos, el esfuerzo y la pasión dentro de la cancha.',
+        date: '2025',
+        kind: 'Fotografía Deportiva',
+        photos: clubPhotos,
+      },
+      {
+        slug: '50-anos',
+        title: '50 años',
+        blurb: 'Fotografía de evento: la celebración, los abrazos y los momentos que quedan para siempre.',
+        date: '2025',
+        kind: 'Fotografía de Evento',
+        photos: cincuentaPhotos,
+      },
+      {
+        slug: '18-anos',
+        title: '18 años',
+        blurb: 'Fotografía de evento: una noche para celebrar, con la familia, los amigos y mucha emoción.',
+        date: '2025',
+        kind: 'Fotografía de Evento',
+        photos: dieciochoPhotos,
+      },
+      {
+        slug: 'aleze-modas',
+        title: 'Aleze Modas',
+        blurb: 'Fotografía de moda para la colección Otoño-Invierno: prendas, estilo y actitud.',
+        date: '2025',
+        kind: 'Fotografía de Moda',
+        photos: alezeFotoPhotos,
+      },
+      {
+        slug: 'aleze-modas-navidad',
+        title: 'Aleze Modas - Navidad',
+        blurb: 'Fotos de la campaña navideña para redes: looks, regalos y el espíritu de las fiestas.',
+        date: '2024',
+        kind: 'Contenido para Redes',
+        photos: navidadPhotos,
       },
     ],
   },
