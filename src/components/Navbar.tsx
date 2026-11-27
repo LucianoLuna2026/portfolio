@@ -23,6 +23,14 @@ export function Navbar() {
 
   useEffect(() => setOpen(false), [path])
 
+  // Esc cierra el menú del celular
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   // El contacto está al final de todas las páginas
   const goContact = () => {
     setOpen(false)
@@ -41,19 +49,19 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[border-color,backdrop-filter] duration-500 ${
         scrolled || open ? 'border-white/10 backdrop-blur-xl' : 'border-transparent'
       }`}
       style={{ background: scrolled || open ? barBg : 'transparent' }}
     >
-      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10">
+      <nav aria-label="Principal" className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10">
         <Link
           to="/"
           aria-label="Luciano Luna, inicio"
           className="anim-fade group flex items-center gap-3"
           style={{ animationDelay: '.1s' }}
         >
-          <span className="font-title grid h-10 w-10 place-items-center rounded-full border border-white/40 text-[15px] transition-all duration-500 group-hover:border-mist group-hover:bg-white group-hover:text-ink">
+          <span className="font-title grid h-10 w-10 place-items-center rounded-full border border-white/40 text-[15px] transition-colors duration-500 group-hover:border-mist group-hover:bg-white group-hover:text-ink">
             LL
           </span>
           <span className="font-body hidden text-[13px] tracking-[0.28em] text-white/85 uppercase transition-colors duration-300 group-hover:text-mist sm:block">
@@ -82,7 +90,7 @@ export function Navbar() {
                   )}
                 </Link>
                 {subs.length > 0 && (
-                  <div className="invisible absolute left-1/2 top-full w-64 -translate-x-1/2 translate-y-2 pt-5 opacity-0 transition-all duration-300 group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100">
+                  <div className="invisible absolute left-1/2 top-full w-64 -translate-x-1/2 translate-y-2 pt-5 opacity-0 transition-[opacity,translate,visibility] duration-300 group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100">
                     <ul
                       className="overflow-hidden rounded-2xl border border-white/15 p-2 shadow-[0_20px_60px_-10px_rgba(91,67,214,.55)] backdrop-blur-xl"
                       style={{ background: panelBg }}
@@ -120,6 +128,7 @@ export function Navbar() {
           className="grid h-11 w-11 place-items-center rounded-full border border-white/30 transition-colors duration-300 hover:border-mist hover:text-mist md:hidden"
           aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={open}
+          aria-controls="menu-movil"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X /> : <List />}
@@ -128,7 +137,8 @@ export function Navbar() {
 
       {open && (
         <div
-          className="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-white/10 px-6 pb-8 pt-4 md:hidden"
+          id="menu-movil"
+          className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-white/10 px-6 pb-8 pt-4 md:hidden"
           style={{ background: panelBg }}
         >
           {/* Títulos con Walkway Black, secciones con Creato Display (igual que en la página) */}

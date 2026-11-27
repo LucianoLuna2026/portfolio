@@ -8,11 +8,13 @@ export function Intro() {
 
   useEffect(() => {
     if (!intro.active) return
-    const t1 = setTimeout(() => setPhase('out'), 1100)
+    // con "reducir movimiento" la cortina dura lo mínimo
+    const hold = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1100
+    const t1 = setTimeout(() => setPhase('out'), hold)
     const t2 = setTimeout(() => {
       intro.active = false
       setPhase('done')
-    }, 1100 + 900)
+    }, hold + 900)
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
@@ -34,6 +36,9 @@ export function Intro() {
       <img
         src={logo}
         alt=""
+        width={1420}
+        height={297}
+        fetchPriority="high"
         className="w-[min(70vw,420px)]"
         style={{
           animation: 'rise 1s .1s cubic-bezier(.22,1,.36,1) both',

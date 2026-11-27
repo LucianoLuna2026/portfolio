@@ -18,8 +18,17 @@ export function PageHeader({
   back: { to: string; label: string }
 }) {
   return (
-    <header className="grain relative isolate overflow-hidden pb-20 pt-40 md:pb-28 md:pt-52">
+    <header className="grain relative isolate overflow-hidden pb-24 pt-40 md:pb-36 md:pt-52">
       <Backdrop variant="page" />
+      {/* fundido inferior: el encabezado se disuelve en el contenido, sin corte */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-48 md:h-72"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(5,3,12,0) 0%, rgba(8,5,26,.45) 40%, rgba(6,4,18,.85) 72%, #05030c 100%)',
+        }}
+      />
       <div className="relative z-10 mx-auto max-w-7xl px-6 md:px-10">
         <Link
           to={back.to}
@@ -36,13 +45,13 @@ export function PageHeader({
           {eyebrow}
         </p>
         <h1
-          className="anim-rise mt-5 text-[clamp(2.8rem,9vw,8rem)] leading-[0.95] uppercase"
+          className="anim-rise mt-6 text-[clamp(2.8rem,9vw,8rem)] leading-[1.04] uppercase md:mt-8"
           style={{ animationDelay: '.3s' }}
         >
           {title}
         </h1>
         <p
-          className="anim-rise mt-8 max-w-xl text-xl leading-relaxed text-white/90 md:text-2xl"
+          className="anim-rise mt-8 max-w-xl md:mt-12 text-xl leading-relaxed text-white/90 md:text-2xl"
           style={{ animationDelay: '.5s' }}
         >
           {blurb}
@@ -109,12 +118,12 @@ export default function CategoryPage({ category }: { category: Category }) {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {category.subs.map((s, i) => (
               <Reveal key={s.slug} delay={i * 100}>
-                <Link to={`/${category.slug}/${s.slug}`} className="block">
+                <Link to={`/${category.slug}/${s.slug}`} className="block rounded-3xl">
                   <SpotlightCard>
                     <div className="flex min-h-[300px] flex-col justify-between p-8">
                       <div className="flex items-start justify-between">
                         <span className="font-title text-lg text-white/70">0{i + 1}</span>
-                        <span className="grid h-11 w-11 place-items-center rounded-full border border-white/40 transition-all duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-ink">
+                        <span className="grid h-11 w-11 place-items-center rounded-full border border-white/40 transition-[rotate,background-color,color] duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-ink">
                           <ArrowUpRight />
                         </span>
                       </div>

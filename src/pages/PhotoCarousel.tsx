@@ -36,16 +36,36 @@ export function PhotoCarousel({ photos }: { photos: Photo[] }) {
     return () => ro.disconnect()
   }, [])
 
+  // Se detiene si el carrusel sale de la pantalla o la pestaña queda en segundo plano (ahorra batería
+  // y al volver sigue donde estaba).
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el) return
+    let inView = true
+    const update = () => setVisible(inView && !document.hidden)
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting
+      update()
+    })
+    io.observe(el)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [])
+
   // Avance automático: cuando una foto llega al centro (`arrived`), queda enfocada FOCUS_MS y pasa a la siguiente
   const [arrived, setArrived] = useState(0)
   useEffect(() => {
-    if (paused || open !== null || reduced || n < 2) return
+    if (paused || !visible || open !== null || reduced || n < 2) return
     const t = window.setTimeout(() => {
       setAnimate(true)
       setIdx((i) => i + 1)
     }, FOCUS_MS)
     return () => window.clearTimeout(t)
-  }, [arrived, paused, open, reduced, n])
+  }, [arrived, paused, visible, open, reduced, n])
 
   // Al terminar el deslizamiento: si salimos de la copia del medio, saltar sin animación a la posición equivalente
   const onMoved = () => {
@@ -79,12 +99,42 @@ export function PhotoCarousel({ photos }: { photos: Photo[] }) {
   const x = size.w / 2 - (lefts[idx] + widths[idx] / 2)
   const active = ((idx % n) + n) % n
 
+  // Deslizar con el dedo (celular) para pasar de foto
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0]
+    touch.current = { x: t.clientX, y: t.clientY }
+  }
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s = touch.current
+    touch.current = null
+    if (!s) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - s.x
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - s.y)) go(idx + (dx < 0 ? 1 : -1))
+  }
+
+  // Flechas del teclado cuando el foco está en el carrusel
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      go(idx + 1)
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      go(idx - 1)
+    }
+  }
+
+  const ctrl =
+    'grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white/85 transition-colors hover:bg-white hover:text-ink'
+
   return (
     <Reveal>
       <div
         className="relative -mx-6 md:-mx-10"
         onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(false)}
+        onKeyDown={onKeyDown}
       >
         {/* brillo morado de fondo */}
         <div
@@ -99,8 +149,11 @@ export function PhotoCarousel({ photos }: { photos: Photo[] }) {
             maskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)',
             WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)',
           }}
+          role="region"
           aria-roledescription="carrusel"
           aria-label="Fotos del evento"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
         >
           <div
             className="absolute inset-y-0 left-0 flex"
@@ -109,6 +162,7 @@ export function PhotoCarousel({ photos }: { photos: Photo[] }) {
               transform: `translate3d(${x}px,0,0)`,
               transition: animate && !reduced ? `transform ${MOVE_MS}ms cubic-bezier(.65,0,.35,1)` : 'none',
               visibility: size.w ? 'visible' : 'hidden',
+              willChange: 'transform',
             }}
             onTransitionEnd={(e) => e.target === e.currentTarget && onMoved()}
           >
@@ -140,7 +194,15 @@ export function PhotoCarousel({ photos }: { photos: Photo[] }) {
                       : `opacity ${MOVE_MS}ms ease, transform ${MOVE_MS}ms cubic-bezier(.65,0,.35,1), filter ${MOVE_MS}ms ease, box-shadow ${MOVE_MS}ms ease`,
                   }}
                 >
-                  <img src={p.src} alt={p.alt} decoding="async" draggable={false} className="block h-full w-full" />
+                  {/* solo se cargan las fotos cercanas; las lejanas se piden cuando se van acercando */}
+                  <img
+                    src={p.src}
+                    alt={p.alt}
+                    loading={d <= 4 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable={false}
+                    className="block h-full w-full"
+                  />
                 </button>
               )
             })}
@@ -149,24 +211,18 @@ export function PhotoCarousel({ photos }: { photos: Photo[] }) {
 
         {/* controles sutiles */}
         <div className="mt-8 flex items-center justify-center gap-6">
-          <button
-            type="button"
-            onClick={() => go(idx - 1)}
-            aria-label="Foto anterior"
-            className="grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white/85 transition-colors hover:bg-white hover:text-ink"
-          >
-            <CaretLeft />
+          <button type="button" onClick={() => go(idx - 1)} aria-label="Foto anterior" className={ctrl}>
+            <CaretLeft aria-hidden />
           </button>
-          <span className="min-w-[5.5rem] text-center text-sm tracking-[0.3em] text-white/80 tabular-nums">
+          {/* el contador se anuncia a lectores de pantalla solo si el carrusel no avanza solo */}
+          <span
+            aria-live={reduced ? 'polite' : 'off'}
+            className="min-w-[5.5rem] text-center text-sm tracking-[0.3em] text-white/80 tabular-nums"
+          >
             {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
           </span>
-          <button
-            type="button"
-            onClick={() => go(idx + 1)}
-            aria-label="Foto siguiente"
-            className="grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white/85 transition-colors hover:bg-white hover:text-ink"
-          >
-            <CaretRight />
+          <button type="button" onClick={() => go(idx + 1)} aria-label="Foto siguiente" className={ctrl}>
+            <CaretRight aria-hidden />
           </button>
         </div>
       </div>

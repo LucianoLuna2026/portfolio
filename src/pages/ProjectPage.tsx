@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { CSSProperties, PointerEvent } from 'react'
 import { Reveal } from '../components/Reveal'
 import { ArrowLeft, ArrowRight, X } from '@phosphor-icons/react'
@@ -35,6 +36,8 @@ function LogoPanel({
           <img
             src={src}
             alt={alt}
+            loading="lazy"
+            decoding="async"
             className="w-full max-w-[640px] drop-shadow-[0_24px_36px_rgba(5,3,12,.45)] transition-transform duration-700 ease-out group-hover:-rotate-2 group-hover:scale-[1.04]"
           />
         </div>
@@ -77,7 +80,8 @@ function VideoPanel({
             className="relative aspect-video w-full rounded-2xl bg-ink object-cover shadow-[0_30px_60px_-20px_rgba(5,3,12,.8)]"
             src={src}
             poster={poster}
-            autoPlay
+            // con "reducir movimiento" activado el video no arranca solo
+            autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
             muted
             loop
             playsInline
@@ -215,7 +219,7 @@ export function Piece({
       type="button"
       onClick={onOpen}
       aria-label={`Ampliar: ${alt}`}
-      className={`group block w-full cursor-zoom-in overflow-hidden ${radius} border border-white/10 bg-night text-left transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_24px_50px_-12px_rgba(139,115,245,.45)]`}
+      className={`group block w-full cursor-zoom-in overflow-hidden ${radius} border border-white/10 bg-night text-left transition-[translate,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_24px_50px_-12px_rgba(139,115,245,.45)]`}
     >
       <img src={src} alt={alt} loading="lazy" className="block h-auto w-full" style={{ aspectRatio: ratio }} />
     </button>
@@ -228,11 +232,25 @@ export function Lightbox({ pieces, index, onClose, onChange }: { pieces: PieceDa
     (d: number) => onChange((index + d + pieces.length) % pieces.length),
     [index, pieces.length, onChange],
   )
+  const boxRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowRight') go(1)
       if (e.key === 'ArrowLeft') go(-1)
+      // el foco queda dentro del visor mientras está abierto
+      if (e.key === 'Tab' && boxRef.current) {
+        const els = [...boxRef.current.querySelectorAll<HTMLElement>('button')]
+        const i = els.indexOf(document.activeElement as HTMLElement)
+        if (e.shiftKey && i <= 0) {
+          e.preventDefault()
+          els[els.length - 1]?.focus()
+        } else if (!e.shiftKey && i === els.length - 1) {
+          e.preventDefault()
+          els[0]?.focus()
+        }
+      }
     }
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -243,15 +261,41 @@ export function Lightbox({ pieces, index, onClose, onChange }: { pieces: PieceDa
     }
   }, [go, onClose])
 
+  // Al abrir, el foco pasa al botón de cerrar; al cerrar, vuelve a la pieza que se abrió
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    closeRef.current?.focus({ preventScroll: true })
+    return () => opener?.focus({ preventScroll: true })
+  }, [])
+
+  // Deslizar con el dedo para pasar de pieza en celular
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0]
+    touch.current = { x: t.clientX, y: t.clientY }
+  }
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s = touch.current
+    touch.current = null
+    if (!s) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - s.x
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(t.clientY - s.y)) go(dx < 0 ? 1 : -1)
+  }
+
   const piece = pieces[index]
   const nav = 'absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-ink/50 text-white transition-colors hover:bg-white hover:text-ink'
-  return (
+  // Portal al <body>: el visor siempre cubre la ventana, aunque esté dentro de un bloque animado
+  return createPortal(
     <div
+      ref={boxRef}
       role="dialog"
       aria-modal="true"
-      aria-label={piece.alt}
+      aria-label={`${piece.alt} (${index + 1} de ${pieces.length})`}
       onClick={onClose}
-      className="fixed inset-0 z-[90] grid place-items-center bg-ink/60 p-4 [animation:lightbox-bg_.5s_ease_forwards] [backdrop-filter:blur(3px)]"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      className="fixed inset-0 z-[90] grid place-items-center overscroll-contain bg-ink/60 p-4 [animation:lightbox-bg_.5s_ease_forwards] [backdrop-filter:blur(3px)]"
     >
       <img
         key={piece.src}
@@ -260,7 +304,7 @@ export function Lightbox({ pieces, index, onClose, onChange }: { pieces: PieceDa
         onClick={(e) => e.stopPropagation()}
         className="max-h-[88vh] w-auto max-w-[min(92vw,640px)] rounded-2xl object-contain shadow-[0_40px_90px_-20px_rgba(91,67,214,.55)] [animation:lightbox-img_.6s_cubic-bezier(.22,1,.36,1)_both]"
       />
-      <button type="button" aria-label="Cerrar" onClick={onClose} className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-ink/50 text-white transition-colors hover:bg-white hover:text-ink md:right-8 md:top-8">
+      <button ref={closeRef} type="button" aria-label="Cerrar" onClick={onClose} className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-ink/50 text-white transition-colors hover:bg-white hover:text-ink md:right-8 md:top-8">
         <X />
       </button>
       <button type="button" aria-label="Anterior" onClick={(e) => { e.stopPropagation(); go(-1) }} className={`${nav} left-3 md:left-8`}>
@@ -269,7 +313,8 @@ export function Lightbox({ pieces, index, onClose, onChange }: { pieces: PieceDa
       <button type="button" aria-label="Siguiente" onClick={(e) => { e.stopPropagation(); go(1) }} className={`${nav} right-3 md:right-8`}>
         <ArrowRight />
       </button>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -452,7 +497,7 @@ export default function ProjectPage({
               <span className="h-px w-12 bg-mist" />
               Identidad
             </p>
-            <h2 className="text-[clamp(2.4rem,6vw,5rem)] leading-none uppercase">
+            <h2 className="text-[clamp(2.4rem,6vw,5rem)] leading-[1.04] uppercase">
               Manual de
               <br />
               identidad

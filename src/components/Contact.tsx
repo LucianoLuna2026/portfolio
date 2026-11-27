@@ -27,7 +27,8 @@ export function Contact({ size = 'compact' }: { size?: 'large' | 'compact' }) {
   return (
     <section
       id="contacto"
-      className={`relative isolate overflow-hidden ${large ? 'py-28 md:py-40' : 'py-16 md:py-20'}`}
+      // scroll-mt: al ir a "Contacto" desde el menú, el título no queda tapado por la barra fija
+      className={`relative isolate scroll-mt-20 overflow-hidden ${large ? 'py-28 md:py-40' : 'py-16 md:py-20'}`}
     >
       <div
         aria-hidden
@@ -76,7 +77,7 @@ export function Contact({ size = 'compact' }: { size?: 'large' | 'compact' }) {
         <div className={`grid gap-4 ${large ? 'mt-14 md:grid-cols-2 md:gap-6' : ''}`}>
           {links.map((l, i) => (
             <Reveal key={l.key} delay={250 + i * 120}>
-              <a href={l.href} target="_blank" rel="noopener noreferrer" className="block" aria-label={`${l.label}: ${l.value}`}>
+              <a href={l.href} target="_blank" rel="noopener noreferrer" className="block rounded-3xl" aria-label={`${l.label}: ${l.value} (se abre en una pestaña nueva)`}>
                 <SpotlightCard>
                   <div className={`flex items-center gap-5 ${large ? 'p-7 md:p-9' : 'p-5'}`}>
                     <span
@@ -98,7 +99,7 @@ export function Contact({ size = 'compact' }: { size?: 'large' | 'compact' }) {
                         {l.value}
                       </span>
                     </span>
-                    <ArrowUpRight className="shrink-0 opacity-70 transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
+                    <ArrowUpRight aria-hidden className="shrink-0 opacity-70 transition-[translate,opacity] duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
                   </div>
                 </SpotlightCard>
               </a>

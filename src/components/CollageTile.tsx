@@ -19,11 +19,11 @@ export function CollageTile({
   bottom?: string
 }) {
   return (
-    <Link to={to} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/15 bg-night transition-colors duration-500 [container-type:inline-size] group-hover:border-lilac/60">
+    <Link to={to} className="group block rounded-2xl">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/15 bg-night transition-colors duration-500 [container-type:inline-size] group-hover:border-lilac/60 group-focus-visible:border-lilac/60">
         <div
           aria-hidden
-          className="absolute inset-0 opacity-60 blur-[7px] saturate-75 transition-all duration-700 ease-out group-hover:scale-[1.06] group-hover:opacity-100 group-hover:blur-[0px] group-hover:saturate-100"
+          className="absolute inset-0 opacity-60 blur-[7px] saturate-75 transition-[opacity,filter,scale] duration-700 ease-out group-hover:scale-[1.06] group-hover:opacity-100 group-hover:blur-[0px] group-hover:saturate-100 group-focus-visible:scale-[1.06] group-focus-visible:opacity-100 group-focus-visible:blur-[0px] group-focus-visible:saturate-100"
           style={{
             maskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, #000 45%, transparent 100%)',
             WebkitMaskImage: 'radial-gradient(ellipse 80% 75% at 50% 50%, #000 45%, transparent 100%)',
@@ -35,6 +35,8 @@ export function CollageTile({
                 key={i}
                 src={l.src}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className={`absolute rounded-lg object-cover shadow-[0_12px_30px_rgba(5,3,12,.55)] ${l.cls}`}
               />
             ) : null,
@@ -56,7 +58,7 @@ export function CollageTile({
                 {top}
               </p>
             )}
-            <h2 className="font-title mt-[3cqw] text-[8.4cqw] leading-[1.02] uppercase [-webkit-text-stroke:0.03em_#fff] [text-shadow:0_2px_22px_rgba(5,3,12,.9)] [overflow-wrap:anywhere]">
+            <h2 className="font-title mt-[3.5cqw] text-[8.4cqw] leading-[1.1] uppercase [-webkit-text-stroke:0.03em_#fff] [text-shadow:0_2px_22px_rgba(5,3,12,.9)] [overflow-wrap:anywhere]">
               {title}
             </h2>
             {bottom && (

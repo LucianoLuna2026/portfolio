@@ -85,7 +85,7 @@ function Bar({ level, delay }: { level: number; delay: number }) {
 
 export function Skills() {
   return (
-    <section id="habilidades" className="relative isolate overflow-hidden py-28 md:py-40">
+    <section id="habilidades" className="relative isolate overflow-hidden pb-28 pt-12 md:pb-40 md:pt-16">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"

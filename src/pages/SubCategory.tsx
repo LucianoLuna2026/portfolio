@@ -71,7 +71,7 @@ function YourBrandTile() {
           <p className="text-[clamp(.7rem,4cqw,1rem)] tracking-[0.3em] text-white uppercase [text-shadow:0_2px_14px_rgba(5,3,12,.9)]">
             Próximamente
           </p>
-          <h2 className="font-title mt-[3cqw] text-[8.4cqw] leading-[1.02] uppercase [-webkit-text-stroke:0.03em_#fff] [text-shadow:0_2px_22px_rgba(5,3,12,.9)]">
+          <h2 className="font-title mt-[3.5cqw] text-[8.4cqw] leading-[1.1] uppercase [-webkit-text-stroke:0.03em_#fff] [text-shadow:0_2px_22px_rgba(5,3,12,.9)]">
             Tu marca
           </h2>
           <p className="mx-auto mt-[4cqw] max-w-[85%] text-[clamp(.65rem,3.4cqw,.85rem)] leading-relaxed tracking-[0.18em] text-white/90 uppercase">
@@ -138,7 +138,7 @@ export default function SubCategoryPage({ category, sub }: { category: Category;
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {sub.projects.map((pr, i) => (
                 <Reveal key={pr.slug} delay={i * 100}>
-                  <Link to={`/${category.slug}/${sub.slug}/${pr.slug}`} className="block">
+                  <Link to={`/${category.slug}/${sub.slug}/${pr.slug}`} className="block rounded-3xl">
                     <SpotlightCard>
                       <div className="relative flex min-h-[340px] flex-col justify-between p-8">
                         {pr.cover && (
@@ -150,7 +150,9 @@ export default function SubCategoryPage({ category, sub }: { category: Category;
                               <img
                                 src={pr.cover}
                                 alt=""
-                                className="max-h-[92%] max-w-[92%] object-contain opacity-45 blur-[7px] saturate-75 transition-all duration-700 ease-out group-hover:scale-125 group-hover:opacity-100 group-hover:blur-[0px] group-hover:saturate-100"
+                                loading="lazy"
+                                decoding="async"
+                                className="max-h-[92%] max-w-[92%] object-contain opacity-45 blur-[7px] saturate-75 transition-[opacity,filter,scale] duration-700 ease-out group-hover:scale-125 group-hover:opacity-100 group-hover:blur-[0px] group-hover:saturate-100"
                               />
                             </div>
                             <div
@@ -167,7 +169,7 @@ export default function SubCategoryPage({ category, sub }: { category: Category;
                           <span className="text-sm tracking-[0.25em] text-white/75 uppercase">
                             Cliente
                           </span>
-                          <span className="grid h-11 w-11 place-items-center rounded-full border border-white/40 transition-all duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-ink">
+                          <span className="grid h-11 w-11 place-items-center rounded-full border border-white/40 transition-[rotate,background-color,color] duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-ink">
                             <ArrowUpRight />
                           </span>
                         </div>

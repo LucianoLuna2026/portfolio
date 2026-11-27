@@ -21,15 +21,17 @@ export function Footer() {
             Diseño gráfico y producción audiovisual
           </p>
         </div>
-        <ul className="flex flex-wrap gap-x-8 gap-y-3 text-[15px] tracking-[0.14em] text-white/85 uppercase">
-          {categories.map((c) => (
-            <li key={c.slug}>
-              <Link to={`/${c.slug}`} className="transition-colors hover:text-mist">
-                {c.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Secciones">
+          <ul className="flex flex-wrap gap-x-8 gap-y-3 text-[15px] tracking-[0.14em] text-white/85 uppercase">
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link to={`/${c.slug}`} className="transition-colors hover:text-mist">
+                  {c.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
       <div className="relative border-t border-white/10 py-5 text-center text-sm tracking-[0.2em] text-white/60 uppercase">
         © {new Date().getFullYear()} Luciano Luna

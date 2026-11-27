@@ -66,7 +66,8 @@
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0);
+    /* none (no blur(0)) para no dejar una capa de filtro activa al terminar */
+    filter: none;
   }
 }
 
@@ -146,6 +147,23 @@
   html {
     scroll-behavior: smooth;
     background: var(--color-ink);
+    /* barras de desplazamiento y controles nativos en modo oscuro */
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* sin demora de doble toque en celular */
+  a,
+  button,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* títulos sin palabras sueltas en la última línea */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   body {
@@ -163,7 +181,9 @@
   h4 {
     font-family: var(--font-title);
     font-weight: 900;
-    letter-spacing: -0.01em;
+    /* Walkway Black es muy compacta: un poco de aire entre letras y palabras mejora la lectura */
+    letter-spacing: 0.015em;
+    word-spacing: 0.08em;
   }
 
   ::selection {
@@ -218,7 +238,8 @@
   .reveal.is-in {
     opacity: 1;
     transform: none;
-    filter: blur(0);
+    /* none: al terminar no queda un filtro activo (más fluido y no rompe los position: fixed internos) */
+    filter: none;
   }
 }
 
