@@ -40,17 +40,10 @@ export function Contact({ size = 'compact' }: { size?: 'large' | 'compact' }) {
           WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 25%, #000 80%, transparent 100%)',
         }}
       />
-      <div
-        className={`relative mx-auto max-w-6xl px-6 md:px-10 ${
-          large ? '' : 'grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14'
-        }`}
-      >
+      <div className="relative mx-auto max-w-6xl px-6 text-center md:px-10">
         <div>
           <Reveal>
-            <p className="mb-4 flex items-center gap-4 text-sm tracking-[0.35em] text-mist uppercase">
-              <span className="h-px w-12 bg-mist" />
-              Escribime
-            </p>
+            <p className="eyebrow mb-4">Escribime</p>
           </Reveal>
           <Reveal delay={100} as="h2">
             <span
@@ -65,7 +58,7 @@ export function Contact({ size = 'compact' }: { size?: 'large' | 'compact' }) {
           </Reveal>
           <Reveal delay={200}>
             <p
-              className={`mt-5 text-white/90 ${
+              className={`mx-auto mt-5 text-white/90 ${
                 large ? 'max-w-2xl text-xl leading-relaxed md:text-3xl md:leading-snug' : 'max-w-lg text-lg leading-relaxed'
               }`}
             >
@@ -74,7 +67,7 @@ export function Contact({ size = 'compact' }: { size?: 'large' | 'compact' }) {
           </Reveal>
         </div>
 
-        <div className={`grid gap-4 ${large ? 'mt-14 md:grid-cols-2 md:gap-6' : ''}`}>
+        <div className={`mx-auto grid gap-4 text-left ${large ? 'mt-14 md:grid-cols-2 md:gap-6' : 'mt-10 max-w-3xl md:grid-cols-2'}`}>
           {links.map((l, i) => (
             <Reveal key={l.key} delay={250 + i * 120}>
               <a href={l.href} target="_blank" rel="noopener noreferrer" className="block rounded-3xl" aria-label={`${l.label}: ${l.value} (se abre en una pestaña nueva)`}>

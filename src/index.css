@@ -71,6 +71,80 @@
   }
 }
 
+/* Destello blanco detrás de la foto del inicio */
+@keyframes hero-flash {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  38% {
+    opacity: 0.88;
+    transform: scale(1.04);
+  }
+  60% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+}
+
+/* Logotipo en dos tiempos: nombre y luego la franja que baja */
+/* Nombre: sube desde abajo mientras se enfoca (desenfoque sutil, movimiento suave) */
+@keyframes logo-name {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+    filter: blur(8px);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Franja: baja desde arriba con el mismo desenfoque y suavidad */
+@keyframes logo-bar {
+  from {
+    opacity: 0;
+    transform: translateY(-30%);
+    filter: blur(8px);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes intro-shine {
+  from {
+    background-position: -60% 0;
+  }
+  to {
+    background-position: 160% 0;
+  }
+}
+
+@keyframes eyebrow-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.7em;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.42em;
+    filter: none;
+  }
+}
+
 @keyframes fade {
   from {
     opacity: 0;
@@ -102,15 +176,6 @@
   }
 }
 
-@keyframes line-y {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
 @keyframes bar-in {
   from {
     opacity: 0;
@@ -131,15 +196,6 @@
   50% {
     opacity: 1;
     transform: scale(1.4);
-  }
-}
-
-@keyframes scroll-cue {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(100%);
   }
 }
 
@@ -207,6 +263,28 @@
     opacity: 0.22;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Antetítulos ("Lo que hago", "Escribime"…): sutiles, lila suave con un leve resplandor difuminado */
+  .eyebrow {
+    font-family: var(--font-body);
+    font-weight: 300; /* trazo fino */
+    font-size: 0.9375rem;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.88);
+    text-shadow:
+      0 0 14px rgb(155 134 242 / 0.5),
+      0 0 28px rgb(91 67 214 / 0.3);
+  }
+
+  /* Aparición suave: se desenfoca a nítido mientras las letras se juntan apenas */
+  .reveal .eyebrow {
+    opacity: 0;
+  }
+  .reveal.is-in .eyebrow,
+  .eyebrow-play {
+    animation: eyebrow-in 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
   }
 
   .text-outline {

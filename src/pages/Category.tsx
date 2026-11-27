@@ -37,11 +37,7 @@ export function PageHeader({
           <ArrowLeft size={16} />
           {back.label}
         </Link>
-        <p
-          className="anim-rise mt-10 flex items-center gap-4 text-sm tracking-[0.35em] text-mist uppercase"
-          style={{ animationDelay: '.15s' }}
-        >
-          <span className="h-px w-12 bg-mist" />
+        <p className="eyebrow eyebrow-play mt-10" style={{ animationDelay: '.2s' }}>
           {eyebrow}
         </p>
         <h1

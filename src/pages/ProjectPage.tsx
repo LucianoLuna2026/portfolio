@@ -493,10 +493,7 @@ export default function ProjectPage({
         />
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 md:px-10 lg:grid-cols-2">
           <Reveal>
-            <p className="mb-5 flex items-center gap-4 text-sm tracking-[0.35em] text-mist uppercase">
-              <span className="h-px w-12 bg-mist" />
-              Identidad
-            </p>
+            <p className="eyebrow mb-5">Identidad</p>
             <h2 className="text-[clamp(2.4rem,6vw,5rem)] leading-[1.04] uppercase">
               Manual de
               <br />

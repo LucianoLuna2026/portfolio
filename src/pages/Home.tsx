@@ -67,13 +67,10 @@ function About() {
       />
       <div className="relative mx-auto max-w-6xl px-6 md:px-10">
         <Reveal>
-          <p className="mb-6 flex items-center gap-4 text-sm tracking-[0.35em] text-mist uppercase">
-            <span className="h-px w-12 bg-mist" />
-            Conoce un poco sobre mí
-          </p>
+          <p className="eyebrow mb-6 text-center">Conoce un poco sobre mí</p>
         </Reveal>
         <Reveal delay={100} as="h2">
-          <span className="block text-[clamp(3rem,10vw,8.5rem)] leading-[0.95] uppercase">
+          <span className="block text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.95] uppercase">
             Quien
             <span className="bg-gradient-to-r from-white via-mist to-lilac bg-clip-text text-transparent">
               {' '}
@@ -84,14 +81,10 @@ function About() {
 
         <div className="mt-16 space-y-14 md:mt-24 md:space-y-20">
           {about.map((p, i) => (
-            <Reveal key={i} delay={80} className={p.side === 'right' ? 'md:ml-auto md:max-w-[88%]' : 'md:max-w-[92%]'}>
-              <p
-                className={`border-white/50 text-[clamp(1.15rem,2.1vw,1.85rem)] leading-[1.5] tracking-[0.06em] text-white uppercase ${
-                  p.side === 'right'
-                    ? 'border-r pr-6 text-right md:pr-10'
-                    : 'border-l pl-6 md:pl-10'
-                }`}
-              >
+            <Reveal key={i} delay={80} className="mx-auto max-w-4xl">
+              {/* separador corto entre bloques de texto */}
+              {i > 0 && <span aria-hidden className="mx-auto mb-12 block h-px w-12 bg-mist/60 md:mb-16" />}
+              <p className="text-center text-[clamp(1.15rem,2.1vw,1.85rem)] leading-[1.5] tracking-[0.06em] text-white uppercase">
                 {p.text}
               </p>
             </Reveal>
@@ -105,7 +98,14 @@ function About() {
 
 function Explore() {
   return (
-    <section id="explora" className="relative isolate scroll-mt-16 overflow-hidden py-28 md:py-36">
+    // Se superpone al inicio (ver Hero): arriba es transparente y deja ver el inicio que se va atrás;
+    // más abajo se vuelve negro sólido para tapar el inicio cuando deja de estar fijo.
+    <section id="explora" className="relative isolate z-10 overflow-hidden py-28 md:py-36">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'linear-gradient(180deg, rgba(5,3,12,0) 0, rgba(5,3,12,.85) 55svh, #05030c 90svh)' }}
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -117,20 +117,24 @@ function Explore() {
         }}
       />
       <div className="relative mx-auto max-w-7xl px-6 md:px-10">
-        <Reveal as="h2">
-          <span className="block text-[clamp(2.4rem,6vw,5rem)] leading-[1.04] uppercase">
-            Explora mi trabajo
-          </span>
-        </Reveal>
+        <div className="text-center">
+        {/* Título "Portfolio": la misma palabra del inicio, que baja en vertical y queda acá */}
+        <h2
+          id="portfolio-title"
+          className="inline-block text-[13.5vw] leading-[0.95] uppercase md:text-[104px] lg:text-[112px]"
+        >
+          <span className="bg-gradient-to-r from-white via-mist to-lilac bg-clip-text text-transparent">Portfolio</span>
+        </h2>
         <Reveal delay={100}>
-          <p className="mt-5 max-w-xl text-xl text-white/85">
+          <p className="mx-auto mt-5 max-w-xl text-xl text-white/85">
             Tres disciplinas, un mismo criterio visual. Elige por dónde empezar.
           </p>
         </Reveal>
+        </div>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {categories.map((c, i) => (
-            <Reveal key={c.slug} delay={i * 120} className={`h-full ${i === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}>
+            <Reveal key={c.slug} delay={250 + i * 120} className={`h-full ${i === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}>
               <SpotlightCard className="h-full">
                 <div className="p-8 md:p-10">
                   <div className="flex items-start justify-between">
@@ -183,9 +187,10 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Marquee />
-      {/* Primero el trabajo (lo que el cliente busca), después "Conoce un poco sobre mí": Quien soy + Habilidades */}
+      {/* Primero el trabajo (lo que el cliente busca; aparece al bajar en el lugar del inicio),
+          luego el carrusel de palabras y "Conoce un poco sobre mí": Quien soy + Habilidades */}
       <Explore />
+      <Marquee />
       <About />
       <Skills />
     </>

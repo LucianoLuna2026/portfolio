@@ -98,13 +98,10 @@ export function Skills() {
       />
       <div className="relative mx-auto max-w-6xl px-6 md:px-10">
         <Reveal>
-          <p className="mb-6 flex items-center gap-4 text-sm tracking-[0.35em] text-mist uppercase">
-            <span className="h-px w-12 bg-mist" />
-            Lo que hago
-          </p>
+          <p className="eyebrow mb-6 text-center">Lo que hago</p>
         </Reveal>
         <Reveal delay={100} as="h2">
-          <span className="block text-[clamp(3rem,10vw,8.5rem)] leading-[0.95] uppercase">
+          <span className="block text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.95] uppercase">
             <span className="bg-gradient-to-r from-white via-mist to-lilac bg-clip-text text-transparent">
               Habilidades
             </span>
@@ -115,7 +112,7 @@ export function Skills() {
           {/* Técnicas */}
           <div>
             <Reveal>
-              <h3 className="mb-8 text-2xl uppercase md:text-3xl">Técnicas</h3>
+              <h3 className="mb-8 text-center text-2xl uppercase md:text-3xl">Técnicas</h3>
             </Reveal>
             <ul className="space-y-8">
               {tech.map((t, i) => (
@@ -154,7 +151,7 @@ export function Skills() {
           {/* Blandas */}
           <div>
             <Reveal>
-              <h3 className="mb-8 text-2xl uppercase md:text-3xl">Blandas</h3>
+              <h3 className="mb-8 text-center text-2xl uppercase md:text-3xl">Blandas</h3>
             </Reveal>
             <div className="grid gap-4 sm:grid-cols-2">
               {soft.map((s, i) => (
