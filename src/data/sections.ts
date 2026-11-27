@@ -165,6 +165,19 @@ const navidadPhotos = Object.keys(navidadFiles)
     alt: `Aleze Modas Navidad, contenido para redes ${i + 1}`,
     ratio: navidadShapes[i] === 'H' ? 3 / 2 : 2 / 3,
   }))
+
+// Fotos de Diverdance (foto01…foto32), en el orden de los archivos originales; todas horizontales 3:2.
+// Pedido del cliente: la foto 31 va primera y después sigue el orden de siempre.
+const diverdanceFiles = import.meta.glob<string>('../assets/img/fotografia/diverdance/*.webp', {
+  eager: true,
+  import: 'default',
+})
+const diverdanceKeys = Object.keys(diverdanceFiles).sort()
+const diverdancePhotos = [diverdanceKeys[30], ...diverdanceKeys.filter((_, i) => i !== 30)].map((k, i) => ({
+  src: diverdanceFiles[k],
+  alt: `Diverdance, fotografía de danza ${i + 1}`,
+  ratio: 3 / 2,
+}))
 export type Category = {
   slug: string
   title: string
@@ -393,6 +406,14 @@ export const categories: Category[] = [
         date: '2024',
         kind: 'Contenido para Redes',
         photos: navidadPhotos,
+      },
+      {
+        slug: 'diverdance',
+        title: 'Diverdance',
+        blurb: 'Fotografía de danza: movimiento, expresión y energía sobre el escenario.',
+        date: '2026',
+        kind: 'Fotografía de Danza',
+        photos: diverdancePhotos,
       },
     ],
   },
