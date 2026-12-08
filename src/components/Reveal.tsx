@@ -35,10 +35,18 @@ type RevealProps = {
 // Entrada sutil al hacer scroll: fundido + leve desplazamiento.
 export function Reveal({ children, delay = 0, as: Tag = 'div', className = '' }: RevealProps) {
   const [ref, inView] = useInView<HTMLElement>(0.16)
+  // Mientras aparece, el bloque va en su propia capa de la GPU (el fundido y el desenfoque no se
+  // redibujan en cada cuadro); al terminar se libera la capa para no gastar memoria en el celular.
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    if (!inView) return
+    const t = window.setTimeout(() => setDone(true), delay + 1200)
+    return () => window.clearTimeout(t)
+  }, [inView, delay])
   return (
     <Tag
       ref={ref}
-      className={`reveal ${inView ? 'is-in' : ''} ${className}`}
+      className={`reveal ${inView ? 'is-in' : ''} ${done ? 'reveal-done' : ''} ${className}`}
       style={{ '--d': `${delay}ms` } as CSSProperties}
     >
       {children}

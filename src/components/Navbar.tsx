@@ -50,7 +50,8 @@ export function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b transition-[border-color,backdrop-filter] duration-500 ${
-        scrolled || open ? 'border-white/10 backdrop-blur-xl' : 'border-transparent'
+        // en celular un desenfoque más chico (se recalcula en cada cuadro al hacer scroll); la barra ya es casi opaca
+        scrolled || open ? 'border-white/10 backdrop-blur-sm md:backdrop-blur-xl' : 'border-transparent'
       }`}
       style={{ background: scrolled || open ? barBg : 'transparent' }}
     >

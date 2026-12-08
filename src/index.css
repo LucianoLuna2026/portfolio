@@ -319,6 +319,19 @@
     /* none: al terminar no queda un filtro activo (más fluido y no rompe los position: fixed internos) */
     filter: none;
   }
+
+  /* Solo durante la aparición: capa propia en la GPU, así el fundido con desenfoque no se redibuja
+     en cada cuadro (clave en celulares). Al terminar se quita. */
+  .reveal.is-in:not(.reveal-done) {
+    will-change: opacity, transform, filter;
+  }
+
+  /* Inicio: logo, foto, destello y accesos rápidos se alejan con desenfoque al bajar.
+     En su propia capa, el desenfoque lo aplica la GPU sin volver a dibujar la foto en cada cuadro. */
+  [data-recede='layer'],
+  [data-recede='late'] {
+    will-change: transform, opacity, filter;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -188,6 +188,9 @@ export function PhotoCarousel({ photos }: { photos: Photo[] }) {
                     transform: `scale(${isActive ? 1 : 0.9})`,
                     // el difuminado solo en las fotos cercanas (las lejanas quedan fuera de la vista)
                     filter: d <= 3 ? `blur(${isActive ? 0 : 6}px) saturate(${isActive ? 1 : 0.7})` : undefined,
+                    // capa propia para las cercanas: el enfoque/desenfoque lo hace la GPU sin redibujar
+                    // toda la tira de fotos en cada cuadro (mucho más fluido en celulares)
+                    willChange: d <= 3 ? 'transform, opacity, filter' : undefined,
                     transition:
                       reduced || !animate
                         ? 'none'

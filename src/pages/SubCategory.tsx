@@ -47,14 +47,16 @@ function YourBrandTile() {
             'radial-gradient(70% 60% at 30% 20%, rgba(91,67,214,.55), transparent 70%), radial-gradient(70% 60% at 80% 90%, rgba(155,134,242,.4), transparent 70%)',
         }}
       />
-      <div aria-hidden className="absolute inset-0 blur-[14px] saturate-125">
+      {/* cada emoji flota en su contenedor y el desenfoque queda fijo adentro: se dibuja una sola vez
+          en lugar de redibujar todo el bloque desenfocado en cada cuadro */}
+      <div aria-hidden className="absolute inset-0">
         {emojis.map((x, i) => (
           <span
             key={x.e}
-            className={`absolute select-none leading-none opacity-80 animate-float ${x.cls}`}
+            className={`absolute select-none leading-none opacity-80 animate-float will-change-transform ${x.cls}`}
             style={{ animationDelay: `${i * 0.8}s` }}
           >
-            {x.e}
+            <span className="block blur-[14px] saturate-125">{x.e}</span>
           </span>
         ))}
       </div>

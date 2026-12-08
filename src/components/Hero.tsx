@@ -70,6 +70,9 @@ export function Hero() {
     let offset = 0 // distancia del título "Portfolio" al borde superior de "Explora mi trabajo"
     let linksGap = 0 // distancia de los accesos rápidos al título "Portfolio" del inicio
     const links = recede.find((el) => el.dataset.recede === 'late')
+    // En pantallas chicas todo es más chico: el mismo desenfoque relativo pide menos píxeles de blur
+    // (se ve igual y la GPU del celular trabaja mucho menos)
+    let k = 1
     let raf = 0
     let goal = 0 // progreso según el scroll (0 → 1)
     let cur = 0 // progreso mostrado: sigue a `goal` con inercia (movimiento suave)
@@ -99,12 +102,15 @@ export function Hero() {
             el.style.filter = ''
             el.style.opacity = ''
             el.style.pointerEvents = ''
+            el.style.visibility = ''
           } else {
             const y = path - titleTop - linksGap * r
             el.style.transform = `translate3d(0, ${y}px, 0) scale(${1 - 0.12 * r})`
-            el.style.filter = `blur(${10 * r}px)`
+            el.style.filter = `blur(${(10 * k * r).toFixed(1)}px)`
             el.style.opacity = String(1 - r)
             el.style.pointerEvents = r > 0.5 ? 'none' : ''
+            // ya invisible: se deja de dibujar
+            el.style.visibility = r >= 1 ? 'hidden' : ''
           }
           continue
         }
@@ -114,12 +120,15 @@ export function Hero() {
           el.style.filter = ''
           el.style.opacity = ''
           el.style.pointerEvents = ''
+          el.style.visibility = ''
         } else {
           // se aleja hacia atrás: más chico, borroso y transparente
           el.style.transform = `scale(${1 - 0.15 * r})`
-          el.style.filter = `blur(${12 * r}px)`
+          el.style.filter = `blur(${(12 * k * r).toFixed(1)}px)`
           el.style.opacity = String(1 - r)
           el.style.pointerEvents = r > 0.85 ? 'none' : ''
+          // ya invisible: se deja de dibujar (y se frenan sus animaciones de fondo)
+          el.style.visibility = r >= 1 ? 'hidden' : ''
         }
       }
     }
@@ -136,7 +145,10 @@ export function Hero() {
     }
 
     const update = (instant = false) => {
-      goal = clamp((window.scrollY - d) / T)
+      const next = clamp((window.scrollY - d) / T)
+      // fuera del recorrido del efecto (más abajo o arriba de todo) no hay nada que recalcular
+      if (!instant && next === goal && cur === goal) return
+      goal = next
       if (instant) {
         cur = goal
         render(cur)
@@ -149,6 +161,7 @@ export function Hero() {
     const layout = () => {
       title.style.transform = ''
       const vh = window.innerHeight
+      k = window.innerWidth < 768 ? 0.6 : 1
       const stageH = stage.offsetHeight
       const top = Math.min(0, vh - stageH)
       stage.style.top = `${top}px`
@@ -225,7 +238,7 @@ export function Hero() {
       {/* Sin z-index propio: así el difuminado negro (a todo el ancho) puede quedar entre la foto y los textos */}
       <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col items-center justify-center px-6 pb-6 pt-24 md:px-10 md:pt-28 lg:pt-24">
         {/* logo detrás: la cabeza lo tapa apenas en el borde inferior, se lee completo */}
-        <div data-recede className="relative z-[2]">
+        <div data-recede="layer" className="relative z-[2]">
         {/* primero aparece el nombre y después baja la franja "Diseño gráfico y producción audiovisual" */}
         <LogoReveal
           alt="Luciano Luna, diseño gráfico y producción audiovisual"
@@ -247,17 +260,24 @@ export function Hero() {
             }}
           />
           {/* destello blanco detrás de la figura: aparece y desaparece suavemente */}
-          <div data-recede aria-hidden className="absolute inset-x-0 top-[2%] z-[1] h-[78%]">
+          <div data-recede="layer" aria-hidden className="absolute inset-x-0 top-[2%] z-[1] h-[78%]">
+            {/* la animación va en el contenedor y el desenfoque fijo adentro: se dibuja una sola vez */}
             <div
-              className="h-full w-full rounded-full blur-2xl"
+              className="h-full w-full will-change-[transform,opacity]"
               style={{
-                background:
-                  'radial-gradient(closest-side, #fff, rgba(248,245,255,.6) 38%, rgba(230,222,255,.18) 62%, transparent 76%)',
                 animation: 'hero-flash 4s ease-in-out infinite',
                 animationDelay: `${1800 + offset}ms`,
                 opacity: 0,
               }}
-            />
+            >
+              <div
+                className="h-full w-full rounded-full blur-2xl"
+                style={{
+                  background:
+                    'radial-gradient(closest-side, #fff, rgba(248,245,255,.6) 38%, rgba(230,222,255,.18) 62%, transparent 76%)',
+                }}
+              />
+            </div>
           </div>
           <div
             className="relative z-10"
@@ -269,7 +289,7 @@ export function Hero() {
           >
             {/* recorte: solo se ve desde el brazo flexionado hacia arriba; abajo se disuelve */}
             <div
-              data-recede
+              data-recede="layer"
               style={{
                 aspectRatio: `${YO_W} / ${YO_H * CROP}`,
                 minHeight: 0, // sin esto la foto completa estira el recorte
@@ -313,7 +333,7 @@ export function Hero() {
             <div key={c.label} className={`anim-fade absolute z-30 ${c.pos}`} style={delay(c.enter)}>
               <div data-recede>
               <div
-                className="animate-float whitespace-nowrap rounded-full border border-white/40 bg-ink/55 px-5 py-2.5 text-[13px] tracking-[0.2em] text-white uppercase shadow-[0_10px_30px_-10px_rgba(91,67,214,.7)] backdrop-blur-md md:px-7 md:py-3.5 md:text-[15px]"
+                className="animate-float whitespace-nowrap rounded-full border border-white/40 bg-ink/65 px-5 py-2.5 text-[13px] tracking-[0.2em] text-white uppercase shadow-[0_10px_30px_-10px_rgba(91,67,214,.7)] md:bg-ink/55 md:px-7 md:backdrop-blur-md md:py-3.5 md:text-[15px]"
                 style={{ animationDelay: c.d }}
               >
                 <span className="mr-2.5 inline-block h-1.5 w-1.5 rounded-full bg-lilac align-middle [animation:pulse-dot_2.4s_ease-in-out_infinite] md:h-2 md:w-2" />
